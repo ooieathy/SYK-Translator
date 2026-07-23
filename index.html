@@ -3,7 +3,7 @@
 <head>
 
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 
 <title>English ⇄ Sybiryaky (SYK) Translator</title>
 
@@ -18,8 +18,8 @@
 
 body{
     margin:0;
-    background:#007474;
-    color:#fff;
+    background:#0d0d0d;
+    color:#ffffff;
 }
 
 .container{
@@ -31,11 +31,12 @@ body{
 h1{
     text-align:center;
     margin-bottom:8px;
+    color:#00A98F; /* Skobeloff */
 }
 
 .subtitle{
     text-align:center;
-    color:#dffcf6;
+    color:#9ce9dc;
     margin-bottom:35px;
 }
 
@@ -47,34 +48,38 @@ label{
     display:block;
     font-size:22px;
     font-weight:bold;
-    color:#dffcf6;
+    color:#00A98F;
     margin-bottom:10px;
 }
 
 textarea{
-
     width:100%;
     height:220px;
-
-    border:none;
-    border-radius:12px;
-
     padding:15px;
+
+    background:#171717;
+    color:#ffffff;
+
+    border:2px solid #00A98F;
+    border-radius:12px;
 
     font-size:22px;
 
     resize:vertical;
-
     outline:none;
 }
 
+textarea::placeholder{
+    color:#7b7b7b;
+}
+
 textarea:focus{
-    box-shadow:0 0 15px rgba(255,255,255,.8);
+    box-shadow:0 0 18px rgba(0,169,143,.45);
 }
 
 .footer{
     text-align:center;
-    color:#dffcf6;
+    color:#9ce9dc;
     margin-top:20px;
 }
 
@@ -82,9 +87,7 @@ textarea:focus{
 
 </head>
 
-
 <body>
-
 
 <div class="container">
 
@@ -94,259 +97,155 @@ textarea:focus{
 Official Translator of the Democratic Constitutional Monarchy of Sybiryaky
 </div>
 
-
 <div class="box">
-
 <label>English</label>
-
 <textarea id="english" placeholder="Type English here..."></textarea>
-
 </div>
-
-
 
 <div class="box">
-
 <label>SYK</label>
-
 <textarea id="syk" placeholder="Type Sybiryaky here..."></textarea>
-
 </div>
-
-
 
 <div class="footer">
 Made for Sybiryaky
 </div>
 
-
 </div>
-
-
 
 <script>
 
+// English -> Sybiryaky Alphabet
 
-// Sybiryaky word generator
+const alphabet = {
+    a:"Щ",
+    b:"Ы",
+    c:"Ж",
+    d:"Л",
+    e:"Т",
+    f:"Я",
+    g:"П",
+    h:"Ь",
+    i:"К",
+    j:"Ӂ",
+    k:"Е",
+    l:"О",
+    m:"Р",
+    n:"Г",
+    o:"Ф",
+    p:"Ю",
+    q:"Қ",
+    r:"Ч",
+    s:"Д",
+    t:"Б",
+    u:"Х",
+    v:"В",
+    w:"Ц",
+    x:"Ґ",
+    y:"М",
+    z:"Ӯ"
+};
 
-const starts=[
+// Automatically create reverse alphabet
 
-"др","кр","гр","вр","тр","бр",
-"ш","ж","ск","ст",
-"кл","гл","пл","зв",
-"см","фр","ч","н","м","р"
+const reverse = {};
 
-];
-
-
-const vowels=[
-
-"а","е","и","о","у",
-"я","ы","ай","ей",
-"ов","ор","ар",
-"ен","ан","ир",
-"ур","ев","ал","ел"
-
-];
-
-
-const ends=[
-
-"ек","ик","ов","ин",
-"ар","ен","ак","ор",
-"ир","ан","ын",
-"ев","ель","арь",
-"ск","овек","град"
-
-];
-
-
-// remembers generated words
-
-const memory={};
-
-
-
-function hashWord(word){
-
-    let hash=0;
-
-
-    for(let i=0;i<word.length;i++){
-
-        hash=((hash<<5)-hash)+word.charCodeAt(i);
-
-        hash|=0;
-
-    }
-
-
-    hash=Math.abs(hash);
-
-
-    let length=Math.max(2,Math.ceil(word.length/3));
-
-
-    let result="";
-
-
-    for(let i=0;i<length;i++){
-
-        result += starts[(hash+i*13)%starts.length];
-
-        result += vowels[(hash+i*17)%vowels.length];
-
-    }
-
-
-    result += ends[hash%ends.length];
-
-
-    return result;
-
+for (const letter in alphabet) {
+    reverse[alphabet[letter].toLowerCase()] = letter;
 }
 
-
-
-
+// English -> SYK
 
 function toS(text){
 
+    let output = "";
 
-    return text.replace(/[A-Za-z]+/g,function(word){
+    for(let i=0;i<text.length;i++){
 
+        let ch = text[i];
+        let lower = ch.toLowerCase();
 
-        let lower=word.toLowerCase();
+        if(alphabet[lower]){
 
+            let translated = alphabet[lower];
 
-        let translated=hashWord(lower);
+            if(ch === ch.toUpperCase() && ch !== ch.toLowerCase()){
+                translated = translated.toUpperCase();
+            }
 
+            output += translated;
 
-        memory[translated.toLowerCase()] = lower;
+        }else{
 
-
-
-        // ALL CAPS
-
-        if(word === word.toUpperCase()){
-
-            return translated.toUpperCase();
-
-        }
-
-
-
-        // First letter capital
-
-        if(word[0] === word[0].toUpperCase()){
-
-            return translated.charAt(0).toUpperCase()
-            + translated.slice(1);
+            output += ch;
 
         }
 
+    }
 
-
-        return translated;
-
-
-    });
-
+    return output;
 
 }
 
-
-
-
+// SYK -> English
 
 function toE(text){
 
+    let output = "";
 
-    return text.replace(/[А-Яа-яЁё]+/g,function(word){
+    for(let i=0;i<text.length;i++){
 
+        let ch = text[i];
+        let lower = ch.toLowerCase();
 
-        let result=memory[word.toLowerCase()];
+        if(reverse[lower]){
 
+            let translated = reverse[lower];
 
-        if(result){
-
-            if(word === word.toUpperCase()){
-
-                return result.toUpperCase();
-
+            if(ch === ch.toUpperCase() && ch !== ch.toLowerCase()){
+                translated = translated.toUpperCase();
             }
 
+            output += translated;
 
-            if(word[0] === word[0].toUpperCase()){
+        }else{
 
-                return result.charAt(0).toUpperCase()
-                + result.slice(1);
-
-            }
-
-
-            return result;
+            output += ch;
 
         }
 
+    }
 
-        return word;
-
-
-    });
-
+    return output;
 
 }
 
+const english = document.getElementById("english");
+const syk = document.getElementById("syk");
 
+let lock = false;
 
+english.addEventListener("input",function(){
 
-const english=document.getElementById("english");
+    if(lock) return;
 
-const syk=document.getElementById("syk");
-
-
-let lock=false;
-
-
-
-english.addEventListener("input",()=>{
-
-
-    if(lock)return;
-
-
-    lock=true;
-
-    syk.value=toS(english.value);
-
-    lock=false;
-
+    lock = true;
+    syk.value = toS(english.value);
+    lock = false;
 
 });
 
+syk.addEventListener("input",function(){
 
+    if(lock) return;
 
-
-syk.addEventListener("input",()=>{
-
-
-    if(lock)return;
-
-
-    lock=true;
-
-    english.value=toE(syk.value);
-
-    lock=false;
-
+    lock = true;
+    english.value = toE(syk.value);
+    lock = false;
 
 });
-
-
 
 </script>
-
 
 </body>
 </html>

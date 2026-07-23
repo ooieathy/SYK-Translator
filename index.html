@@ -1,31 +1,352 @@
 <!DOCTYPE html>
-<html lang="en"><head>
-<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="en">
+<head>
+
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+
 <title>English ⇄ Sybiryaky (SYK) Translator</title>
+
 <link rel="icon" type="image/png" href="sybiryakan_flag.png">
+
 <style>
-*{box-sizing:border-box;font-family:Arial,sans-serif}
-body{margin:0;background:#007474;color:#fff}
-.container{max-width:900px;margin:40px auto;padding:30px}
-h1{text-align:center;margin-bottom:8px}
-.subtitle{text-align:center;color:#dffcf6;margin-bottom:35px}
-.box{margin-bottom:30px}
-label{display:block;font-size:22px;font-weight:bold;color:#dffcf6;margin-bottom:10px}
-textarea{width:100%;height:220px;border:none;border-radius:12px;padding:15px;font-size:22px;resize:vertical;outline:none}
-textarea:focus{box-shadow:0 0 15px rgba(255,255,255,.8)}
-.footer{text-align:center;color:#dffcf6;margin-top:20px}
-</style></head><body><div class="container">
+
+*{
+    box-sizing:border-box;
+    font-family:Arial,sans-serif;
+}
+
+body{
+    margin:0;
+    background:#007474;
+    color:#fff;
+}
+
+.container{
+    max-width:900px;
+    margin:40px auto;
+    padding:30px;
+}
+
+h1{
+    text-align:center;
+    margin-bottom:8px;
+}
+
+.subtitle{
+    text-align:center;
+    color:#dffcf6;
+    margin-bottom:35px;
+}
+
+.box{
+    margin-bottom:30px;
+}
+
+label{
+    display:block;
+    font-size:22px;
+    font-weight:bold;
+    color:#dffcf6;
+    margin-bottom:10px;
+}
+
+textarea{
+
+    width:100%;
+    height:220px;
+
+    border:none;
+    border-radius:12px;
+
+    padding:15px;
+
+    font-size:22px;
+
+    resize:vertical;
+
+    outline:none;
+}
+
+textarea:focus{
+    box-shadow:0 0 15px rgba(255,255,255,.8);
+}
+
+.footer{
+    text-align:center;
+    color:#dffcf6;
+    margin-top:20px;
+}
+
+</style>
+
+</head>
+
+
+<body>
+
+
+<div class="container">
+
 <h1>English ⇄ Sybiryaky (SYK) Translator</h1>
-<div class="subtitle">Official Translator of the Democratic Constitutional Monarchy of Sybiryaky</div>
-<div class="box"><label>English</label><textarea id="english" placeholder="Type English here..."></textarea></div>
-<div class="box"><label>SYK</label><textarea id="syk" placeholder="Type Sybiryaky here..."></textarea></div>
-<div class="footer">Made for Sybiryaky</div></div>
+
+<div class="subtitle">
+Official Translator of the Democratic Constitutional Monarchy of Sybiryaky
+</div>
+
+
+<div class="box">
+
+<label>English</label>
+
+<textarea id="english" placeholder="Type English here..."></textarea>
+
+</div>
+
+
+
+<div class="box">
+
+<label>SYK</label>
+
+<textarea id="syk" placeholder="Type Sybiryaky here..."></textarea>
+
+</div>
+
+
+
+<div class="footer">
+Made for Sybiryaky
+</div>
+
+
+</div>
+
+
+
 <script>
-const e={A:"А",B:"Б",C:"Ц",D:"Д",E:"Е",F:"Ф",G:"Ґ",H:"Х",I:"І",J:"Й",K:"К",L:"Л",M:"М",N:"Н",O:"О",P:"П",Q:"КЬ",R:"Р",S:"С",T:"Т",U:"У",V:"В",W:"Ш",X:"КС",Y:"И",Z:"З"};
-const s={"А":"A","Б":"B","Ц":"C","Д":"D","Е":"E","Ф":"F","Ґ":"G","Х":"H","І":"I","Й":"J","К":"K","Л":"L","М":"M","Н":"N","О":"O","П":"P","Р":"R","С":"S","Т":"T","У":"U","В":"V","Ш":"W","И":"Y","З":"Z"};
-const en=document.getElementById("english"),sy=document.getElementById("syk");let u=false;
-function toS(t){let r="";for(let c of t){let U=c.toUpperCase();if(e[U]){let x=e[U];if(c===c.toLowerCase())x=x.toLowerCase();r+=x}else r+=c;}return r;}
-function toE(t){let r="";for(let i=0;i<t.length;i++){let p=t.substr(i,2);if(p=="КЬ"){r+="Q";i++;continue}if(p=="кь"){r+="q";i++;continue}if(p=="КС"){r+="X";i++;continue}if(p=="кс"){r+="x";i++;continue}let c=t[i],U=c.toUpperCase();if(s[U]){let x=s[U];if(c===c.toLowerCase())x=x.toLowerCase();r+=x}else r+=c;}return r;}
-en.oninput=()=>{if(u)return;u=true;sy.value=toS(en.value);u=false;}
-sy.oninput=()=>{if(u)return;u=true;en.value=toE(sy.value);u=false;}
-</script></body></html>
+
+
+// Sybiryaky word generator
+
+const starts=[
+
+"др","кр","гр","вр","тр","бр",
+"ш","ж","ск","ст",
+"кл","гл","пл","зв",
+"см","фр","ч","н","м","р"
+
+];
+
+
+const vowels=[
+
+"а","е","и","о","у",
+"я","ы","ай","ей",
+"ов","ор","ар",
+"ен","ан","ир",
+"ур","ев","ал","ел"
+
+];
+
+
+const ends=[
+
+"ек","ик","ов","ин",
+"ар","ен","ак","ор",
+"ир","ан","ын",
+"ев","ель","арь",
+"ск","овек","град"
+
+];
+
+
+// remembers generated words
+
+const memory={};
+
+
+
+function hashWord(word){
+
+    let hash=0;
+
+
+    for(let i=0;i<word.length;i++){
+
+        hash=((hash<<5)-hash)+word.charCodeAt(i);
+
+        hash|=0;
+
+    }
+
+
+    hash=Math.abs(hash);
+
+
+    let length=Math.max(2,Math.ceil(word.length/3));
+
+
+    let result="";
+
+
+    for(let i=0;i<length;i++){
+
+        result += starts[(hash+i*13)%starts.length];
+
+        result += vowels[(hash+i*17)%vowels.length];
+
+    }
+
+
+    result += ends[hash%ends.length];
+
+
+    return result;
+
+}
+
+
+
+
+
+function toS(text){
+
+
+    return text.replace(/[A-Za-z]+/g,function(word){
+
+
+        let lower=word.toLowerCase();
+
+
+        let translated=hashWord(lower);
+
+
+        memory[translated.toLowerCase()] = lower;
+
+
+
+        // ALL CAPS
+
+        if(word === word.toUpperCase()){
+
+            return translated.toUpperCase();
+
+        }
+
+
+
+        // First letter capital
+
+        if(word[0] === word[0].toUpperCase()){
+
+            return translated.charAt(0).toUpperCase()
+            + translated.slice(1);
+
+        }
+
+
+
+        return translated;
+
+
+    });
+
+
+}
+
+
+
+
+
+function toE(text){
+
+
+    return text.replace(/[А-Яа-яЁё]+/g,function(word){
+
+
+        let result=memory[word.toLowerCase()];
+
+
+        if(result){
+
+            if(word === word.toUpperCase()){
+
+                return result.toUpperCase();
+
+            }
+
+
+            if(word[0] === word[0].toUpperCase()){
+
+                return result.charAt(0).toUpperCase()
+                + result.slice(1);
+
+            }
+
+
+            return result;
+
+        }
+
+
+        return word;
+
+
+    });
+
+
+}
+
+
+
+
+const english=document.getElementById("english");
+
+const syk=document.getElementById("syk");
+
+
+let lock=false;
+
+
+
+english.addEventListener("input",()=>{
+
+
+    if(lock)return;
+
+
+    lock=true;
+
+    syk.value=toS(english.value);
+
+    lock=false;
+
+
+});
+
+
+
+
+syk.addEventListener("input",()=>{
+
+
+    if(lock)return;
+
+
+    lock=true;
+
+    english.value=toE(syk.value);
+
+    lock=false;
+
+
+});
+
+
+
+</script>
+
+
+</body>
+</html>

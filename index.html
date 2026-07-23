@@ -36,25 +36,70 @@ button:hover{filter:brightness(1.15)}
 </div>
 
 <script>
-const alphabet={
-a:"Щ",b:"Ы",c:"Ж",d:"Л",e:"Т",f:"Я",g:"П",h:"Ь",i:"К",j:"Ӂ",
-k:"Е",l:"О",m:"Р",n:"Г",o:"Ф",p:"Ю",q:"Қ",r:"Ч",s:"Д",t:"Б",
-u:"Х",v:"В",w:"Ц",x:"Ґ",y:"М",z:"Ӯ"
+const alphabet = {
+    a:"щ",
+    b:"ы",
+    c:"ж",
+    d:"л",
+    e:"т",
+    f:"я",
+    g:"п",
+    h:"ь",
+    i:"к",
+    j:"ӂ",
+    k:"е",
+    l:"о",
+    m:"р",
+    n:"г",
+    o:"ф",
+    p:"ю",
+    q:"қ",
+    r:"ч",
+    s:"д",
+    t:"б",
+    u:"х",
+    v:"в",
+    w:"ц",
+    x:"ґ",
+    y:"м",
+    z:"ҹ"
 };
-const reverse={};
-for(const k in alphabet){reverse[alphabet[k].toLowerCase()]=k;}
+const reverse = {};
 
-function convert(text,map){
- let out="";
- for(const ch of text){
-   const low=ch.toLowerCase();
-   if(map[low]){
-      let t=map[low];
-      if(ch!==low) t=t.toUpperCase();
-      out+=t;
-   }else out+=ch;
- }
- return out;
+for (const k in alphabet) {
+    reverse[alphabet[k].toLowerCase()] = k;
+}
+
+function convert(text, map){
+
+    let output = "";
+
+    for(const ch of text){
+
+        const isUpper =
+            ch === ch.toUpperCase() &&
+            ch !== ch.toLowerCase();
+
+        const key = ch.toLowerCase();
+
+        if(map[key] !== undefined){
+
+            let translated = map[key];
+
+            output += isUpper
+                ? translated.toUpperCase()
+                : translated.toLowerCase();
+
+        }else{
+
+            output += ch;
+
+        }
+
+    }
+
+    return output;
+
 }
 const eng=document.getElementById("english");
 const syk=document.getElementById("syk");

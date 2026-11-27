@@ -1,120 +1,239 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>English ⇄ Sybiryaky Translator</title>
+<title>English ⇄ Sybiryaky Enigma Translator</title>
 <style>
 *{box-sizing:border-box;font-family:Arial,sans-serif}
 body{margin:0;background:#0d0d0d;color:#fff}
-.container{max-width:900px;margin:40px auto;padding:30px}
-h1{text-align:center;color:#007474}
+.container{max-width:900px;margin:30px auto;padding:25px}
+h1{text-align:center;color:#007474;margin-bottom:6px}
 .subtitle{text-align:center;color:#8fd7cf;margin-bottom:25px}
+
+/* Enigma 3-Wheel Panel */
+.enigma-panel{background:#171717;border:2px solid #007474;border-radius:14px;padding:18px;margin-bottom:20px;text-align:center}
+.enigma-title{color:#8fd7cf;font-size:15px;font-weight:bold;letter-spacing:1px;text-transform:uppercase;margin-bottom:14px}
+.wheels-row{display:flex;justify-content:center;gap:24px;flex-wrap:wrap}
+.wheel-unit{display:flex;flex-direction:column;align-items:center}
+.wheel-label{font-size:12px;color:#8fd7cf;margin-bottom:6px;text-transform:uppercase}
+.wheel-box{background:#0d0d0d;border:2px solid #007474;border-radius:10px;width:64px;overflow:hidden;user-select:none;box-shadow:inset 0 0 10px rgba(0,0,0,0.9)}
+.wheel-btn{background:#122424;color:#8fd7cf;border:none;width:100%;padding:6px 0;font-size:14px;cursor:pointer;display:block;transition:background 0.15s}
+.wheel-btn:hover{background:#007474;color:#fff}
+.wheel-digit{font-size:32px;font-weight:bold;color:#fff;padding:10px 0;cursor:ns-resize;background:linear-gradient(180deg,#080808 0%,#1a1a1a 50%,#080808 100%);border-top:1px solid #004d4d;border-bottom:1px solid #004d4d}
+.wheel-hint{font-size:12px;color:#6ba8a1;margin-top:12px}
+
 label{display:block;color:#007474;font-weight:bold;font-size:22px;margin:12px 0}
-textarea{width:100%;height:220px;background:#171717;color:#fff;border:2px solid #007474;border-radius:12px;padding:15px;font-size:22px;resize:vertical;outline:none}
+textarea{width:100%;height:190px;background:#171717;color:#fff;border:2px solid #007474;border-radius:12px;padding:15px;font-size:22px;resize:vertical;outline:none}
 textarea:focus{box-shadow:0 0 15px rgba(0,116,116,.6)}
 .controls{text-align:center;margin:15px 0}
-button{background:#007474;color:#fff;border:none;padding:10px 18px;border-radius:8px;font-size:16px;cursor:pointer;margin:0 6px}
-button:hover{filter:brightness(1.15)}
+button.action-btn{background:#007474;color:#fff;border:none;padding:10px 18px;border-radius:8px;font-size:16px;cursor:pointer;margin:0 6px}
+button.action-btn:hover{filter:brightness(1.15)}
 .footer{text-align:center;color:#8fd7cf;margin-top:20px}
 </style></head>
 <body>
 <div class="container">
-<h1>English ⇄ Sybiryaky (SYK) Translator</h1>
-<div class="subtitle">Official Translator of the Democratic Constitutional Monarchy of Sybiryaky</div>
+<h1>English ⇄ Sybiryaky (SYK) Enigma</h1>
+<div class="subtitle">Official Cipher of the Democratic Constitutional Monarchy of Sybiryaky</div>
+
+<div class="enigma-panel">
+  <div class="enigma-title">⚙️ Enigma Rotor Settings (1–9)</div>
+  <div class="wheels-row">
+    <div class="wheel-unit">
+      <div class="wheel-label">Rotor I</div>
+      <div class="wheel-box" id="box-0">
+        <button type="button" class="wheel-btn" id="up-0">▲</button>
+        <div class="wheel-digit" id="wheel-0">1</div>
+        <button type="button" class="wheel-btn" id="down-0">▼</button>
+      </div>
+    </div>
+    <div class="wheel-unit">
+      <div class="wheel-label">Rotor II</div>
+      <div class="wheel-box" id="box-1">
+        <button type="button" class="wheel-btn" id="up-1">▲</button>
+        <div class="wheel-digit" id="wheel-1">1</div>
+        <button type="button" class="wheel-btn" id="down-1">▼</button>
+      </div>
+    </div>
+    <div class="wheel-unit">
+      <div class="wheel-label">Rotor III</div>
+      <div class="wheel-box" id="box-2">
+        <button type="button" class="wheel-btn" id="up-2">▲</button>
+        <div class="wheel-digit" id="wheel-2">1</div>
+        <button type="button" class="wheel-btn" id="down-2">▼</button>
+      </div>
+    </div>
+  </div>
+  <div class="wheel-hint">Click ▲/▼ arrows or hover &amp; scroll mouse wheel on any rotor (729 combinations)</div>
+</div>
 
 <label>English</label>
 <textarea id="english" placeholder="Type English here..."></textarea>
 
 <div class="controls">
-<button onclick="swapText()">⇄ Swap</button>
-<button onclick="copyBox('english')">Copy English</button>
-<button onclick="copyBox('syk')">Copy SYK</button>
+  <button type="button" class="action-btn" id="swapBtn">⇄ Swap</button>
+  <button type="button" class="action-btn" id="copyEngBtn">Copy English</button>
+  <button type="button" class="action-btn" id="copySykBtn">Copy SYK</button>
 </div>
 
-<label>SYK</label>
-<textarea id="syk" placeholder="Type Sybiryaky here..."></textarea>
+<label>SYK (Enigma Scrambled)</label>
+<textarea id="syk" placeholder="Type or paste scrambled Sybiryaky here..."></textarea>
 
-<div class="footer">Made for Sybiryaky</div>
+<div class="footer">Made for Sybiryaky • 3-Rotor Polyalphabetic Engine</div>
 </div>
 
 <script>
-const alphabet = {
-    a:"щ",
-    b:"ы",
-    c:"ж",
-    d:"л",
-    e:"т",
-    f:"я",
-    g:"п",
-    h:"ь",
-    i:"к",
-    j:"ӂ",
-    k:"е",
-    l:"о",
-    m:"р",
-    n:"г",
-    o:"ф",
-    p:"ю",
-    q:"қ",
-    r:"ч",
-    s:"д",
-    t:"б",
-    u:"х",
-    v:"в",
-    w:"ц",
-    x:"ґ",
-    y:"м",
-    z:"ҹ"
-};
-const reverse = {};
+const engAlpha = "abcdefghijklmnopqrstuvwxyz";
+const sykAlpha = "щыжлтяпькӂеоргфюқчдбхвцґмӯ";
 
-for (const k in alphabet) {
-    reverse[alphabet[k].toLowerCase()] = k;
+// String-based Enigma rotor wirings (26 shuffled letters each)
+const rotor1 = "ekmflgdqvzntowyhxuspaibrcj";
+const rotor2 = "ajdksiruxblhwtmcqgznpyfvoe";
+const rotor3 = "bdfhjlcprtxvznyeiwgakmusqo";
+
+let w1 = 1;
+let w2 = 1;
+let w3 = 1;
+let lastEdited = "english";
+
+function updateDisplay() {
+  document.getElementById("wheel-0").textContent = w1;
+  document.getElementById("wheel-1").textContent = w2;
+  document.getElementById("wheel-2").textContent = w3;
+  recalculate();
 }
 
-function convert(text, map){
+function stepWheel(wheelIndex, delta) {
+  if (wheelIndex === 0) {
+    w1 += delta;
+    if (w1 > 9) w1 = 1;
+    if (w1 < 1) w1 = 9;
+  } else if (wheelIndex === 1) {
+    w2 += delta;
+    if (w2 > 9) w2 = 1;
+    if (w2 < 1) w2 = 9;
+  } else if (wheelIndex === 2) {
+    w3 += delta;
+    if (w3 > 9) w3 = 1;
+    if (w3 < 1) w3 = 9;
+  }
+  updateDisplay();
+}
 
-    let output = "";
+// Attach button clicks and scroll wheel listeners cleanly
+for (let i = 0; i < 3; i++) {
+  document.getElementById("up-" + i).addEventListener("click", () => stepWheel(i, 1));
+  document.getElementById("down-" + i).addEventListener("click", () => stepWheel(i, -1));
+  document.getElementById("box-" + i).addEventListener("wheel", (e) => {
+    e.preventDefault();
+    stepWheel(i, e.deltaY < 0 ? 1 : -1);
+  }, { passive: false });
+}
 
-    for(const ch of text){
+function forwardRotor(idx, rotorStr, offset) {
+  const shifted = (idx + offset) % 26;
+  const mappedChar = rotorStr.charAt(shifted);
+  const mappedIdx = engAlpha.indexOf(mappedChar);
+  return (mappedIdx - offset + 26) % 26;
+}
 
-        const isUpper =
-            ch === ch.toUpperCase() &&
-            ch !== ch.toLowerCase();
+function backwardRotor(idx, rotorStr, offset) {
+  const shifted = (idx + offset) % 26;
+  const targetChar = engAlpha.charAt(shifted);
+  const foundIdx = rotorStr.indexOf(targetChar);
+  return (foundIdx - offset + 26) % 26;
+}
 
-        const key = ch.toLowerCase();
+function processText(text, isEncoding) {
+  let p1 = (w1 * 3) % 26;
+  let p2 = (w2 * 7) % 26;
+  let p3 = (w3 * 11) % 26;
+  let out = "";
 
-        if(map[key] !== undefined){
+  for (let i = 0; i < text.length; i++) {
+    const ch = text.charAt(i);
+    const low = ch.toLowerCase();
+    const isUpper = ch !== low;
 
-            let translated = map[key];
+    if (isEncoding) {
+      const idx = engAlpha.indexOf(low);
+      if (idx !== -1) {
+        let x = forwardRotor(idx, rotor1, p1);
+        x = forwardRotor(x, rotor2, p2);
+        x = forwardRotor(x, rotor3, p3);
+        const mapped = sykAlpha.charAt(x);
+        out += isUpper ? mapped.toUpperCase() : mapped;
 
-            output += isUpper
-                ? translated.toUpperCase()
-                : translated.toLowerCase();
-
-        }else{
-
-            output += ch;
-
+        // Odometer step
+        p1 = (p1 + 1) % 26;
+        if (p1 === 0) {
+          p2 = (p2 + 1) % 26;
+          if (p2 === 0) {
+            p3 = (p3 + 1) % 26;
+          }
         }
+      } else {
+        out += ch;
+      }
+    } else {
+      const idx = sykAlpha.indexOf(low);
+      if (idx !== -1) {
+        let x = backwardRotor(idx, rotor3, p3);
+        x = backwardRotor(x, rotor2, p2);
+        x = backwardRotor(x, rotor1, p1);
+        const mapped = engAlpha.charAt(x);
+        out += isUpper ? mapped.toUpperCase() : mapped;
 
+        // Odometer step
+        p1 = (p1 + 1) % 26;
+        if (p1 === 0) {
+          p2 = (p2 + 1) % 26;
+          if (p2 === 0) {
+            p3 = (p3 + 1) % 26;
+          }
+        }
+      } else {
+        out += ch;
+      }
     }
+  }
+  return out;
+}
 
-    return output;
+const eng = document.getElementById("english");
+const syk = document.getElementById("syk");
+let lock = false;
 
+function recalculate() {
+  if (lock) return;
+  lock = true;
+  if (lastEdited === "english") {
+    syk.value = processText(eng.value, true);
+  } else {
+    eng.value = processText(syk.value, false);
+  }
+  lock = false;
 }
-const eng=document.getElementById("english");
-const syk=document.getElementById("syk");
-let lock=false;
-eng.addEventListener("input",()=>{
- if(lock)return; lock=true; syk.value=convert(eng.value,alphabet); lock=false;
+
+eng.addEventListener("input", () => {
+  lastEdited = "english";
+  recalculate();
 });
-syk.addEventListener("input",()=>{
- if(lock)return; lock=true; eng.value=convert(syk.value,reverse); lock=false;
+
+syk.addEventListener("input", () => {
+  lastEdited = "syk";
+  recalculate();
 });
-function swapText(){
- const a=eng.value; eng.value=syk.value; syk.value=a;
-}
-function copyBox(id){
- navigator.clipboard.writeText(document.getElementById(id).value);
-}
+
+document.getElementById("swapBtn").addEventListener("click", () => {
+  const a = eng.value;
+  eng.value = syk.value;
+  syk.value = a;
+});
+
+document.getElementById("copyEngBtn").addEventListener("click", () => {
+  navigator.clipboard.writeText(eng.value);
+});
+
+document.getElementById("copySykBtn").addEventListener("click", () => {
+  navigator.clipboard.writeText(syk.value);
+});
 </script>
 </body></html>

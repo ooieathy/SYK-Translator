@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -22,7 +21,7 @@ h1{text-align:center;color:#007474;margin-bottom:6px}
 .wheel-box{background:#0d0d0d;border:2px solid #007474;border-radius:10px;width:64px;overflow:hidden;user-select:none;box-shadow:inset 0 0 10px rgba(0,0,0,0.9)}
 .wheel-btn{background:#122424;color:#8fd7cf;border:none;width:100%;padding:6px 0;font-size:14px;cursor:pointer;display:block;transition:background 0.15s}
 .wheel-btn:hover{background:#007474;color:#fff}
-.wheel-digit{font-size:32px;font-weight:bold;color:#fff;padding:10px 0;cursor:ns-resize;background:linear-gradient(180deg,#080808 0%,#1a1a1a 50%,#080808 100%);border-top:1px solid #004d4d;border-bottom:1px solid #004d4d}
+.wheel-digit{font-size:28px;font-weight:bold;color:#fff;padding:10px 0;cursor:ns-resize;background:linear-gradient(180deg,#080808 0%,#1a1a1a 50%,#080808 100%);border-top:1px solid #004d4d;border-bottom:1px solid #004d4d}
 .wheel-hint{font-size:12px;color:#6ba8a1;margin-top:12px}
 
 label{display:block;color:#007474;font-weight:bold;font-size:22px;margin:12px 0}
@@ -47,7 +46,7 @@ body.normal-mode .enigma-panel{opacity:.45}
 
 <div class="enigma-panel">
 
-  <div class="enigma-title">⚙️ Enigma Rotor Settings (1–9)</div>
+  <div class="enigma-title">⚙️ Enigma Rotor Settings (1–26)</div>
 
   <div class="wheels-row">
 
@@ -81,9 +80,8 @@ body.normal-mode .enigma-panel{opacity:.45}
   </div>
 
   <div class="wheel-hint">
-    Click ▲/▼ arrows or hover & scroll mouse wheel on any rotor (729 combinations)
+    Click ▲/▼ or scroll mouse wheel (17,576 combinations)
   </div>
-
 </div>
 
 <label>English</label>
@@ -150,18 +148,18 @@ function stepWheel(wheelIndex, delta) {
 
   if (wheelIndex === 0) {
     w1 += delta;
-    if (w1 > 9) w1 = 1;
-    if (w1 < 1) w1 = 9;
+    if (w1 > 26) w1 = 1;
+    if (w1 < 1) w1 = 26;
 
   } else if (wheelIndex === 1) {
     w2 += delta;
-    if (w2 > 9) w2 = 1;
-    if (w2 < 1) w2 = 9;
+    if (w2 > 26) w2 = 1;
+    if (w2 < 1) w2 = 26;
 
   } else if (wheelIndex === 2) {
     w3 += delta;
-    if (w3 > 9) w3 = 1;
-    if (w3 < 1) w3 = 9;
+    if (w3 > 26) w3 = 1;
+    if (w3 < 1) w3 = 26;
   }
 
   updateDisplay();
@@ -194,7 +192,6 @@ for (let i = 0; i < 3; i++) {
   );
 }
 
-
 // ==========================================
 // ENIGMA ROTOR ENGINE
 // ==========================================
@@ -219,9 +216,9 @@ function backwardRotor(idx, rotorStr, offset) {
 
 function processText(text, isEncoding) {
 
-  let p1 = (w1 * 3) % 26;
-  let p2 = (w2 * 7) % 26;
-  let p3 = (w3 * 11) % 26;
+  let p1 = (w1 - 1);
+  let p2 = (w2 - 1);
+  let p3 = (w3 - 1);
 
   let out = "";
 

@@ -1,6 +1,11 @@
+
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <title>English ⇄ Sybiryaky Enigma Translator</title>
+
 <style>
 *{box-sizing:border-box;font-family:Arial,sans-serif}
 body{margin:0;background:#0d0d0d;color:#fff}
@@ -8,7 +13,7 @@ body{margin:0;background:#0d0d0d;color:#fff}
 h1{text-align:center;color:#007474;margin-bottom:6px}
 .subtitle{text-align:center;color:#8fd7cf;margin-bottom:25px}
 
-/* Enigma 3-Wheel Panel */
+/* Enigma Rotor Panel */
 .enigma-panel{background:#171717;border:2px solid #007474;border-radius:14px;padding:18px;margin-bottom:20px;text-align:center}
 .enigma-title{color:#8fd7cf;font-size:15px;font-weight:bold;letter-spacing:1px;text-transform:uppercase;margin-bottom:14px}
 .wheels-row{display:flex;justify-content:center;gap:24px;flex-wrap:wrap}
@@ -24,18 +29,28 @@ label{display:block;color:#007474;font-weight:bold;font-size:22px;margin:12px 0}
 textarea{width:100%;height:190px;background:#171717;color:#fff;border:2px solid #007474;border-radius:12px;padding:15px;font-size:22px;resize:vertical;outline:none}
 textarea:focus{box-shadow:0 0 15px rgba(0,116,116,.6)}
 .controls{text-align:center;margin:15px 0}
-button.action-btn{background:#007474;color:#fff;border:none;padding:10px 18px;border-radius:8px;font-size:16px;cursor:pointer;margin:0 6px}
+button.action-btn{background:#007474;color:#fff;border:none;padding:10px 18px;border-radius:8px;font-size:16px;cursor:pointer;margin:5px 6px}
 button.action-btn:hover{filter:brightness(1.15)}
+#modeBtn{background:#145050}
 .footer{text-align:center;color:#8fd7cf;margin-top:20px}
-</style></head>
+
+/* Normal SYK mode */
+body.normal-mode .enigma-panel{opacity:.45}
+</style>
+</head>
+
 <body>
 <div class="container">
+
 <h1>English ⇄ Sybiryaky (SYK) Enigma</h1>
 <div class="subtitle">Official Cipher of the Democratic Constitutional Monarchy of Sybiryaky</div>
 
 <div class="enigma-panel">
+
   <div class="enigma-title">⚙️ Enigma Rotor Settings (1–9)</div>
+
   <div class="wheels-row">
+
     <div class="wheel-unit">
       <div class="wheel-label">Rotor I</div>
       <div class="wheel-box" id="box-0">
@@ -44,6 +59,7 @@ button.action-btn:hover{filter:brightness(1.15)}
         <button type="button" class="wheel-btn" id="down-0">▼</button>
       </div>
     </div>
+
     <div class="wheel-unit">
       <div class="wheel-label">Rotor II</div>
       <div class="wheel-box" id="box-1">
@@ -52,6 +68,7 @@ button.action-btn:hover{filter:brightness(1.15)}
         <button type="button" class="wheel-btn" id="down-1">▼</button>
       </div>
     </div>
+
     <div class="wheel-unit">
       <div class="wheel-label">Rotor III</div>
       <div class="wheel-box" id="box-2">
@@ -60,30 +77,50 @@ button.action-btn:hover{filter:brightness(1.15)}
         <button type="button" class="wheel-btn" id="down-2">▼</button>
       </div>
     </div>
+
   </div>
-  <div class="wheel-hint">Click ▲/▼ arrows or hover &amp; scroll mouse wheel on any rotor (729 combinations)</div>
+
+  <div class="wheel-hint">
+    Click ▲/▼ arrows or hover & scroll mouse wheel on any rotor (729 combinations)
+  </div>
+
 </div>
 
 <label>English</label>
 <textarea id="english" placeholder="Type English here..."></textarea>
 
 <div class="controls">
+
   <button type="button" class="action-btn" id="swapBtn">⇄ Swap</button>
+
+  <button type="button" class="action-btn" id="modeBtn">
+    Mode: Enigma
+  </button>
+
   <button type="button" class="action-btn" id="copyEngBtn">Copy English</button>
+
   <button type="button" class="action-btn" id="copySykBtn">Copy SYK</button>
+
 </div>
 
 <label>SYK (Enigma Scrambled)</label>
 <textarea id="syk" placeholder="Type or paste scrambled Sybiryaky here..."></textarea>
 
-<div class="footer">Made for Sybiryaky • 3-Rotor Polyalphabetic Engine</div>
+<div class="footer">
+Made for Sybiryaky • 3-Rotor Polyalphabetic Engine
+</div>
+
 </div>
 
 <script>
+
+// ==========================================
+// ALPHABETS AND ROTORS
+// ==========================================
+
 const engAlpha = "abcdefghijklmnopqrstuvwxyz";
 const sykAlpha = "щыжлтяпькӂеоргфюқчдбхвцґмӯ";
 
-// String-based Enigma rotor wirings (26 shuffled letters each)
 const rotor1 = "ekmflgdqvzntowyhxuspaibrcj";
 const rotor2 = "ajdksiruxblhwtmcqgznpyfvoe";
 const rotor3 = "bdfhjlcprtxvznyeiwgakmusqo";
@@ -91,124 +128,269 @@ const rotor3 = "bdfhjlcprtxvznyeiwgakmusqo";
 let w1 = 1;
 let w2 = 1;
 let w3 = 1;
+
 let lastEdited = "english";
+let cipherMode = "enigma";
+let lock = false;
+
+
+// ==========================================
+// ROTOR DISPLAY
+// ==========================================
 
 function updateDisplay() {
   document.getElementById("wheel-0").textContent = w1;
   document.getElementById("wheel-1").textContent = w2;
   document.getElementById("wheel-2").textContent = w3;
+
   recalculate();
 }
 
 function stepWheel(wheelIndex, delta) {
+
   if (wheelIndex === 0) {
     w1 += delta;
     if (w1 > 9) w1 = 1;
     if (w1 < 1) w1 = 9;
+
   } else if (wheelIndex === 1) {
     w2 += delta;
     if (w2 > 9) w2 = 1;
     if (w2 < 1) w2 = 9;
+
   } else if (wheelIndex === 2) {
     w3 += delta;
     if (w3 > 9) w3 = 1;
     if (w3 < 1) w3 = 9;
   }
+
   updateDisplay();
 }
 
-// Attach button clicks and scroll wheel listeners cleanly
+
+// ==========================================
+// ROTOR CONTROLS
+// ==========================================
+
 for (let i = 0; i < 3; i++) {
-  document.getElementById("up-" + i).addEventListener("click", () => stepWheel(i, 1));
-  document.getElementById("down-" + i).addEventListener("click", () => stepWheel(i, -1));
-  document.getElementById("box-" + i).addEventListener("wheel", (e) => {
-    e.preventDefault();
-    stepWheel(i, e.deltaY < 0 ? 1 : -1);
-  }, { passive: false });
+
+  document.getElementById("up-" + i).addEventListener(
+    "click",
+    () => stepWheel(i, 1)
+  );
+
+  document.getElementById("down-" + i).addEventListener(
+    "click",
+    () => stepWheel(i, -1)
+  );
+
+  document.getElementById("box-" + i).addEventListener(
+    "wheel",
+    (e) => {
+      e.preventDefault();
+      stepWheel(i, e.deltaY < 0 ? 1 : -1);
+    },
+    { passive: false }
+  );
 }
 
+
+// ==========================================
+// ENIGMA ROTOR ENGINE
+// ==========================================
+
 function forwardRotor(idx, rotorStr, offset) {
+
   const shifted = (idx + offset) % 26;
   const mappedChar = rotorStr.charAt(shifted);
   const mappedIdx = engAlpha.indexOf(mappedChar);
+
   return (mappedIdx - offset + 26) % 26;
 }
 
 function backwardRotor(idx, rotorStr, offset) {
+
   const shifted = (idx + offset) % 26;
   const targetChar = engAlpha.charAt(shifted);
   const foundIdx = rotorStr.indexOf(targetChar);
+
   return (foundIdx - offset + 26) % 26;
 }
 
 function processText(text, isEncoding) {
+
   let p1 = (w1 * 3) % 26;
   let p2 = (w2 * 7) % 26;
   let p3 = (w3 * 11) % 26;
+
   let out = "";
 
   for (let i = 0; i < text.length; i++) {
+
     const ch = text.charAt(i);
     const low = ch.toLowerCase();
     const isUpper = ch !== low;
 
     if (isEncoding) {
+
       const idx = engAlpha.indexOf(low);
+
       if (idx !== -1) {
+
         let x = forwardRotor(idx, rotor1, p1);
         x = forwardRotor(x, rotor2, p2);
         x = forwardRotor(x, rotor3, p3);
+
         const mapped = sykAlpha.charAt(x);
+
         out += isUpper ? mapped.toUpperCase() : mapped;
 
-        // Odometer step
-        p1 = (p1 + 1) % 26;
-        if (p1 === 0) {
-          p2 = (p2 + 1) % 26;
-          if (p2 === 0) {
-            p3 = (p3 + 1) % 26;
-          }
-        }
       } else {
         out += ch;
+        continue;
       }
+
     } else {
+
       const idx = sykAlpha.indexOf(low);
+
       if (idx !== -1) {
+
         let x = backwardRotor(idx, rotor3, p3);
         x = backwardRotor(x, rotor2, p2);
         x = backwardRotor(x, rotor1, p1);
+
         const mapped = engAlpha.charAt(x);
+
         out += isUpper ? mapped.toUpperCase() : mapped;
 
-        // Odometer step
-        p1 = (p1 + 1) % 26;
-        if (p1 === 0) {
-          p2 = (p2 + 1) % 26;
-          if (p2 === 0) {
-            p3 = (p3 + 1) % 26;
-          }
-        }
       } else {
         out += ch;
+        continue;
+      }
+    }
+
+    // Odometer stepping
+    p1 = (p1 + 1) % 26;
+
+    if (p1 === 0) {
+      p2 = (p2 + 1) % 26;
+
+      if (p2 === 0) {
+        p3 = (p3 + 1) % 26;
       }
     }
   }
+
   return out;
 }
 
+
+// ==========================================
+// NORMAL SYK ALPHABET MAPPING
+// ==========================================
+
+function normalSyk(text, isEncoding) {
+
+  const source = isEncoding ? engAlpha : sykAlpha;
+  const target = isEncoding ? sykAlpha : engAlpha;
+
+  let out = "";
+
+  for (let i = 0; i < text.length; i++) {
+
+    const ch = text.charAt(i);
+    const low = ch.toLowerCase();
+    const isUpper = ch !== low;
+
+    const idx = source.indexOf(low);
+
+    if (idx !== -1) {
+
+      const mapped = target.charAt(idx);
+
+      out += isUpper ? mapped.toUpperCase() : mapped;
+
+    } else {
+      out += ch;
+    }
+  }
+
+  return out;
+}
+
+
+// ==========================================
+// MODE SWITCHING
+// ==========================================
+
+document.getElementById("modeBtn").addEventListener("click", () => {
+
+  if (cipherMode === "enigma") {
+
+    cipherMode = "normal";
+
+    document.getElementById("modeBtn").textContent =
+      "Mode: Normal SYK";
+
+    document.querySelector("label:last-of-type").textContent =
+      "SYK (Normal Alphabet)";
+
+    document.body.classList.add("normal-mode");
+
+  } else {
+
+    cipherMode = "enigma";
+
+    document.getElementById("modeBtn").textContent =
+      "Mode: Enigma";
+
+    document.querySelector("label:last-of-type").textContent =
+      "SYK (Enigma Scrambled)";
+
+    document.body.classList.remove("normal-mode");
+  }
+
+  recalculate();
+});
+
+
+// ==========================================
+// LIVE TRANSLATION
+// ==========================================
+
 const eng = document.getElementById("english");
 const syk = document.getElementById("syk");
-let lock = false;
 
 function recalculate() {
+
   if (lock) return;
+
   lock = true;
-  if (lastEdited === "english") {
-    syk.value = processText(eng.value, true);
+
+  const source = lastEdited === "english"
+    ? eng.value
+    : syk.value;
+
+  const isEncoding = lastEdited === "english";
+
+  let result;
+
+  if (cipherMode === "normal") {
+
+    result = normalSyk(source, isEncoding);
+
   } else {
-    eng.value = processText(syk.value, false);
+
+    result = processText(source, isEncoding);
   }
+
+  if (lastEdited === "english") {
+    syk.value = result;
+  } else {
+    eng.value = result;
+  }
+
   lock = false;
 }
 
@@ -222,18 +404,31 @@ syk.addEventListener("input", () => {
   recalculate();
 });
 
+
+// ==========================================
+// SWAP AND COPY
+// ==========================================
+
 document.getElementById("swapBtn").addEventListener("click", () => {
+
   const a = eng.value;
   eng.value = syk.value;
   syk.value = a;
+
 });
 
 document.getElementById("copyEngBtn").addEventListener("click", () => {
+
   navigator.clipboard.writeText(eng.value);
+
 });
 
 document.getElementById("copySykBtn").addEventListener("click", () => {
+
   navigator.clipboard.writeText(syk.value);
+
 });
+
 </script>
-</body></html>
+</body>
+</html>

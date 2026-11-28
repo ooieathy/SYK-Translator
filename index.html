@@ -1,430 +1,1086 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>English ⇄ Sybiryaky Enigma Translator</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SYK Enigma Mk. III</title>
 
 <style>
-*{box-sizing:border-box;font-family:Arial,sans-serif}
-body{margin:0;background:#0d0d0d;color:#fff}
-.container{max-width:900px;margin:30px auto;padding:25px}
-h1{text-align:center;color:#007474;margin-bottom:6px}
-.subtitle{text-align:center;color:#8fd7cf;margin-bottom:25px}
+:root {
+    --teal: #007474;
+    --light: #8fd7cf;
+    --bg: #101616;
+    --panel: #192323;
+    --panel2: #223030;
+    --text: #e5eeee;
+    --muted: #9aacab;
+    --border: #304444;
+}
 
-/* Enigma Rotor Panel */
-.enigma-panel{background:#171717;border:2px solid #007474;border-radius:14px;padding:18px;margin-bottom:20px;text-align:center}
-.enigma-title{color:#8fd7cf;font-size:15px;font-weight:bold;letter-spacing:1px;text-transform:uppercase;margin-bottom:14px}
-.wheels-row{display:flex;justify-content:center;gap:24px;flex-wrap:wrap}
-.wheel-unit{display:flex;flex-direction:column;align-items:center}
-.wheel-label{font-size:12px;color:#8fd7cf;margin-bottom:6px;text-transform:uppercase}
-.wheel-box{background:#0d0d0d;border:2px solid #007474;border-radius:10px;width:64px;overflow:hidden;user-select:none;box-shadow:inset 0 0 10px rgba(0,0,0,0.9)}
-.wheel-btn{background:#122424;color:#8fd7cf;border:none;width:100%;padding:6px 0;font-size:14px;cursor:pointer;display:block;transition:background 0.15s}
-.wheel-btn:hover{background:#007474;color:#fff}
-.wheel-digit{font-size:28px;font-weight:bold;color:#fff;padding:10px 0;cursor:ns-resize;background:linear-gradient(180deg,#080808 0%,#1a1a1a 50%,#080808 100%);border-top:1px solid #004d4d;border-bottom:1px solid #004d4d}
-.wheel-hint{font-size:12px;color:#6ba8a1;margin-top:12px}
+* { box-sizing: border-box; }
 
-label{display:block;color:#007474;font-weight:bold;font-size:22px;margin:12px 0}
-textarea{width:100%;height:190px;background:#171717;color:#fff;border:2px solid #007474;border-radius:12px;padding:15px;font-size:22px;resize:vertical;outline:none}
-textarea:focus{box-shadow:0 0 15px rgba(0,116,116,.6)}
-.controls{text-align:center;margin:15px 0}
-button.action-btn{background:#007474;color:#fff;border:none;padding:10px 18px;border-radius:8px;font-size:16px;cursor:pointer;margin:5px 6px}
-button.action-btn:hover{filter:brightness(1.15)}
-#modeBtn{background:#145050}
-.footer{text-align:center;color:#8fd7cf;margin-top:20px}
+body {
+    margin: 0;
+    padding: 25px 15px;
+    background: var(--bg);
+    color: var(--text);
+    font-family: Arial, sans-serif;
+}
 
-/* Normal SYK mode */
-body.normal-mode .enigma-panel{opacity:.45}
+.container {
+    max-width: 850px;
+    margin: auto;
+}
+
+header {
+    text-align: center;
+    margin-bottom: 25px;
+}
+
+h1 {
+    color: var(--light);
+    margin-bottom: 7px;
+    letter-spacing: 2px;
+}
+
+.subtitle {
+    color: var(--muted);
+    font-size: 13px;
+}
+
+.panel {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 18px;
+    margin-bottom: 16px;
+}
+
+h2 {
+    color: var(--light);
+    font-size: 17px;
+    margin-top: 0;
+}
+
+h3 {
+    font-size: 14px;
+    color: var(--light);
+    margin-bottom: 10px;
+}
+
+label {
+    display: block;
+    font-size: 13px;
+    color: var(--muted);
+    margin-bottom: 7px;
+}
+
+input, textarea, select {
+    width: 100%;
+    background: #101919;
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    padding: 11px;
+    font-family: Arial, sans-serif;
+    font-size: 14px;
+    outline: none;
+}
+
+input:focus, textarea:focus, select:focus {
+    border-color: var(--teal);
+}
+
+textarea {
+    min-height: 135px;
+    resize: vertical;
+    line-height: 1.5;
+}
+
+button {
+    background: var(--teal);
+    color: white;
+    border: none;
+    padding: 11px 15px;
+    border-radius: 7px;
+    cursor: pointer;
+    font-weight: bold;
+    transition: 0.15s;
+}
+
+button:hover {
+    background: #00918d;
+}
+
+button.secondary {
+    background: var(--panel2);
+    border: 1px solid var(--border);
+}
+
+button.secondary:hover {
+    background: #304444;
+}
+
+button.danger {
+    background: #773c3c;
+}
+
+button.danger:hover {
+    background: #984b4b;
+}
+
+button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.row {
+    display: flex;
+    gap: 9px;
+    flex-wrap: wrap;
+    align-items: center;
+}
+
+.row > * {
+    flex: 1;
+}
+
+.rotor-grid {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 10px;
+}
+
+.rotor {
+    background: var(--panel2);
+    padding: 12px 7px;
+    border-radius: 8px;
+    text-align: center;
+}
+
+.rotor strong {
+    display: block;
+    color: var(--light);
+    margin-bottom: 8px;
+}
+
+.rotor input {
+    text-align: center;
+    font-size: 20px;
+    font-weight: bold;
+    padding: 9px 3px;
+}
+
+.plug-grid {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 10px;
+}
+
+.plug {
+    background: var(--panel2);
+    padding: 9px;
+    border-radius: 8px;
+}
+
+.plug input {
+    text-align: center;
+    font-size: 16px;
+    font-weight: bold;
+    text-transform: uppercase;
+}
+
+.small {
+    color: var(--muted);
+    font-size: 12px;
+    line-height: 1.5;
+}
+
+.status {
+    padding: 10px;
+    border-radius: 7px;
+    background: #102b27;
+    color: var(--light);
+    font-size: 13px;
+    margin-top: 12px;
+    overflow-wrap: anywhere;
+}
+
+.status.error {
+    background: #351b1b;
+    color: #ffaaaa;
+}
+
+.status.warning {
+    background: #302918;
+    color: #f0d69b;
+}
+
+.output {
+    color: var(--light);
+}
+
+#keyCode {
+    min-height: 75px;
+    font-family: monospace;
+    font-size: 13px;
+}
+
+footer {
+    text-align: center;
+    color: var(--muted);
+    font-size: 11px;
+    margin-top: 25px;
+}
+
+.hidden { display: none; }
+
+@media (max-width: 550px) {
+    .rotor-grid { gap: 5px; }
+    .rotor { padding: 9px 4px; }
+    .rotor input { font-size: 16px; }
+    .plug-grid { grid-template-columns: repeat(2, 1fr); }
+    .panel { padding: 13px; }
+}
 </style>
 </head>
 
 <body>
 <div class="container">
 
-<h1>English ⇄ Sybiryaky (SYK) Enigma</h1>
-<div class="subtitle">Official Cipher of the Democratic Constitutional Monarchy of Sybiryaky</div>
+<header>
+    <h1>SYK ENIGMA</h1>
+    <div class="subtitle">MK. III — DAILY CIPHER MACHINE</div>
+    <p class="small">
+        Official Cipher of the Democratic Constitutional Monarchy of Sybiryaky
+    </p>
+</header>
 
-<div class="enigma-panel">
+<div class="panel">
+    <h2>01 — Cipher mode</h2>
 
-  <div class="enigma-title">⚙️ Enigma Rotor Settings (1–26)</div>
+    <label for="mode">Select operating mode</label>
+    <select id="mode">
+        <option value="enigma">SYK Enigma Mk. III</option>
+        <option value="normal">Normal SYK</option>
+    </select>
 
-  <div class="wheels-row">
-
-    <div class="wheel-unit">
-      <div class="wheel-label">Rotor I</div>
-      <div class="wheel-box" id="box-0">
-        <button type="button" class="wheel-btn" id="up-0">▲</button>
-        <div class="wheel-digit" id="wheel-0">1</div>
-        <button type="button" class="wheel-btn" id="down-0">▼</button>
-      </div>
+    <div class="small" style="margin-top:9px">
+        Enigma uses your daily five-rotor and plugboard configuration.
+        Normal SYK uses the original alphabet substitution.
     </div>
-
-    <div class="wheel-unit">
-      <div class="wheel-label">Rotor II</div>
-      <div class="wheel-box" id="box-1">
-        <button type="button" class="wheel-btn" id="up-1">▲</button>
-        <div class="wheel-digit" id="wheel-1">1</div>
-        <button type="button" class="wheel-btn" id="down-1">▼</button>
-      </div>
-    </div>
-
-    <div class="wheel-unit">
-      <div class="wheel-label">Rotor III</div>
-      <div class="wheel-box" id="box-2">
-        <button type="button" class="wheel-btn" id="up-2">▲</button>
-        <div class="wheel-digit" id="wheel-2">1</div>
-        <button type="button" class="wheel-btn" id="down-2">▼</button>
-      </div>
-    </div>
-
-  </div>
-
-  <div class="wheel-hint">
-    Click ▲/▼ or scroll mouse wheel (17,576 combinations)
-  </div>
 </div>
 
-<label>English</label>
-<textarea id="english" placeholder="Type English here..."></textarea>
+<div id="enigmaSettings">
 
-<div class="controls">
+    <div class="panel">
+        <h2>02 — Daily configuration</h2>
 
-  <button type="button" class="action-btn" id="swapBtn">⇄ Swap</button>
+        <div class="row">
+            <button id="generateBtn">Generate new daily key</button>
+            <button id="copyKeyBtn" class="secondary">Copy daily key</button>
+        </div>
 
-  <button type="button" class="action-btn" id="modeBtn">
-    Mode: Enigma
-  </button>
+        <div id="keyStatus" class="status">
+            Loading daily configuration...
+        </div>
 
-  <button type="button" class="action-btn" id="copyEngBtn">Copy English</button>
+        <p class="small">
+            Generate a key once and share it with your friends.
+            Everyone must use the same configuration for that day.
+            Generating a new key replaces your current configuration.
+        </p>
+    </div>
 
-  <button type="button" class="action-btn" id="copySykBtn">Copy SYK</button>
+    <div class="panel">
+        <h2>03 — Rotor positions</h2>
+
+        <div class="rotor-grid" id="rotorGrid"></div>
+
+        <p class="small" style="margin-top:12px">
+            Each rotor has 26 possible starting positions.
+            Position 1 corresponds to A, position 26 to Z.
+            Rotors automatically advance while processing letters.
+        </p>
+    </div>
+
+    <div class="panel">
+        <h2>04 — Plugboard</h2>
+
+        <div class="plug-grid" id="plugGrid"></div>
+
+        <p class="small" style="margin-top:12px">
+            Ten pairs of letters are swapped before and after the rotor
+            mechanism. Each letter can only appear in one pair.
+            Edit the pairs if you want a custom configuration.
+        </p>
+
+        <div id="plugStatus" class="status">
+            Plugboard ready.
+        </div>
+    </div>
+
+    <div class="panel">
+        <h2>05 — Share configuration</h2>
+
+        <label for="keyCode">Daily key code</label>
+        <textarea id="keyCode" spellcheck="false"></textarea>
+
+        <div class="row" style="margin-top:9px">
+            <button id="loadKeyBtn">Import shared key</button>
+            <button id="refreshKeyBtn" class="secondary">Update key code</button>
+        </div>
+
+        <p class="small">
+            Send this code to your friends. They can paste it here and
+            import the exact same rotor and plugboard settings.
+        </p>
+    </div>
 
 </div>
 
-<label>SYK (Enigma Scrambled)</label>
-<textarea id="syk" placeholder="Type or paste scrambled Sybiryaky here..."></textarea>
+<div class="panel">
+    <h2>06 — Message machine</h2>
 
-<div class="footer">
-Made for Sybiryaky • 3-Rotor Polyalphabetic Engine
+    <label for="inputText" id="inputLabel">Message to encrypt (English)</label>
+    <textarea id="inputText" placeholder="Write your message here..." spellcheck="false"></textarea>
+
+    <div class="row" style="margin:12px 0">
+        <button id="encryptBtn">Encrypt message</button>
+        <button id="decryptBtn" class="secondary">Decrypt message</button>
+    </div>
+
+    <label for="outputText" id="outputLabel">Encrypted SYK message</label>
+    <textarea id="outputText" class="output" readonly placeholder="Your result will appear here..."></textarea>
+
+    <div class="row" style="margin-top:10px">
+        <button id="copyOutputBtn" class="secondary">Copy result</button>
+        <button id="clearBtn" class="secondary">Clear</button>
+    </div>
+
+    <div id="messageStatus" class="status">
+        Machine ready.
+    </div>
 </div>
+
+<div class="panel">
+    <h2>07 — Important information</h2>
+    <p class="small">
+        This is a recreational, historical-style rotor cipher.
+        It is not modern secure encryption and should not be used
+        to protect sensitive information.
+    </p>
+    <p class="small">
+        Each message starts from the configured daily rotor positions.
+        Spaces, punctuation and numbers are preserved and do not advance
+        the rotors. Only letters are encrypted.
+    </p>
+</div>
+
+<footer>
+    SYK ENIGMA MK. III · SYBIRYAKY · 2026
+</footer>
 
 </div>
 
 <script>
+"use strict";
 
-// ==========================================
-// ALPHABETS AND ROTORS
-// ==========================================
+/* =========================================================
+   SYK ENIGMA MK. III
+   Five rotors, reflector B, ten plugboard pairs.
+   ========================================================= */
 
-const engAlpha = "abcdefghijklmnopqrstuvwxyz";
-const sykAlpha = "щыжлтяпькӂеоргфюқчдбхвцґмӯ";
+/* ---------- ALPHABETS ---------- */
 
-const rotor1 = "ekmflgdqvzntowyhxuspaibrcj";
-const rotor2 = "ajdksiruxblhwtmcqgznpyfvoe";
-const rotor3 = "bdfhjlcprtxvznyeiwgakmusqo";
+const ABC = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
 
-let w1 = 1;
-let w2 = 1;
-let w3 = 1;
+const SYK = "щыжлтяпькӂеоргфюқчдбхвцґмӯ";
 
-let lastEdited = "english";
-let cipherMode = "enigma";
-let lock = false;
+const STORAGE_KEY = "syk_enigma_mk3_daily";
 
+/* ---------- HISTORICAL ROTOR WIRINGS ---------- */
 
-// ==========================================
-// ROTOR DISPLAY
-// ==========================================
-
-function updateDisplay() {
-  document.getElementById("wheel-0").textContent = w1;
-  document.getElementById("wheel-1").textContent = w2;
-  document.getElementById("wheel-2").textContent = w3;
-
-  recalculate();
-}
-
-function stepWheel(wheelIndex, delta) {
-
-  if (wheelIndex === 0) {
-    w1 += delta;
-    if (w1 > 26) w1 = 1;
-    if (w1 < 1) w1 = 26;
-
-  } else if (wheelIndex === 1) {
-    w2 += delta;
-    if (w2 > 26) w2 = 1;
-    if (w2 < 1) w2 = 26;
-
-  } else if (wheelIndex === 2) {
-    w3 += delta;
-    if (w3 > 26) w3 = 1;
-    if (w3 < 1) w3 = 26;
-  }
-
-  updateDisplay();
-}
-
-
-// ==========================================
-// ROTOR CONTROLS
-// ==========================================
-
-for (let i = 0; i < 3; i++) {
-
-  document.getElementById("up-" + i).addEventListener(
-    "click",
-    () => stepWheel(i, 1)
-  );
-
-  document.getElementById("down-" + i).addEventListener(
-    "click",
-    () => stepWheel(i, -1)
-  );
-
-  document.getElementById("box-" + i).addEventListener(
-    "wheel",
-    (e) => {
-      e.preventDefault();
-      stepWheel(i, e.deltaY < 0 ? 1 : -1);
+const ROTORS = [
+    {
+        name: "I",
+        wiring: "EKMFLGDQVZNTOWYHXUSPAIBRCJ",
+        notch: "Q"
     },
-    { passive: false }
-  );
+    {
+        name: "II",
+        wiring: "AJDKSIRUXBLHWTMCQGZNPYFVOE",
+        notch: "E"
+    },
+    {
+        name: "III",
+        wiring: "BDFHJLCPRTXVZNYEIWGAKMUSQO",
+        notch: "V"
+    },
+    {
+        name: "IV",
+        wiring: "ESOVPZJAYQUIRHXLNFTGKDCMWB",
+        notch: "J"
+    },
+    {
+        name: "V",
+        wiring: "VZBRGITYUPSDNHLXAWMJQOFECK",
+        notch: "Z"
+    }
+];
+
+/* ---------- REFLECTOR ---------- */
+
+const REFLECTOR = "YRUHQSLDPXNGOKMIEBFZCWVJAT";
+
+/* ---------- DAILY CONFIGURATION ---------- */
+
+let config = null;
+let importedKey = false;
+
+/* ---------- ELEMENTS ---------- */
+
+const mode = document.getElementById("mode");
+const enigmaSettings = document.getElementById("enigmaSettings");
+
+const rotorGrid = document.getElementById("rotorGrid");
+const plugGrid = document.getElementById("plugGrid");
+
+const keyCode = document.getElementById("keyCode");
+const keyStatus = document.getElementById("keyStatus");
+const plugStatus = document.getElementById("plugStatus");
+const messageStatus = document.getElementById("messageStatus");
+
+const inputText = document.getElementById("inputText");
+const outputText = document.getElementById("outputText");
+
+const inputLabel = document.getElementById("inputLabel");
+const outputLabel = document.getElementById("outputLabel");
+
+/* ---------- DATE ---------- */
+
+function today() {
+    const d = new Date();
+
+    const year = d.getFullYear();
+    const month = String(d.getMonth() + 1).padStart(2, "0");
+    const day = String(d.getDate()).padStart(2, "0");
+
+    return `${year}-${month}-${day}`;
 }
 
-// ==========================================
-// ENIGMA ROTOR ENGINE
-// ==========================================
+/* ---------- RANDOM NUMBER ---------- */
 
-function forwardRotor(idx, rotorStr, offset) {
+function randomInt(max) {
+    const array = new Uint32Array(1);
+    const limit = Math.floor(4294967296 / max) * max;
 
-  const shifted = (idx + offset) % 26;
-  const mappedChar = rotorStr.charAt(shifted);
-  const mappedIdx = engAlpha.indexOf(mappedChar);
+    do {
+        crypto.getRandomValues(array);
+    } while (array[0] >= limit);
 
-  return (mappedIdx - offset + 26) % 26;
+    return array[0] % max;
 }
 
-function backwardRotor(idx, rotorStr, offset) {
+/* ---------- RANDOM DAILY CONFIGURATION ---------- */
 
-  const shifted = (idx + offset) % 26;
-  const targetChar = engAlpha.charAt(shifted);
-  const foundIdx = rotorStr.indexOf(targetChar);
+function generateConfig() {
+    const positions = [];
 
-  return (foundIdx - offset + 26) % 26;
+    for (let i = 0; i < 5; i++) {
+        positions.push(randomInt(26));
+    }
+
+    const letters = ABC.split("");
+
+    for (let i = letters.length - 1; i > 0; i--) {
+        const j = randomInt(i + 1);
+        [letters[i], letters[j]] = [letters[j], letters[i]];
+    }
+
+    const pairs = [];
+
+    for (let i = 0; i < 20; i += 2) {
+        pairs.push(letters[i] + letters[i + 1]);
+    }
+
+    return {
+        date: today(),
+        positions,
+        pairs
+    };
 }
 
-function processText(text, isEncoding) {
+/* ---------- VALIDATION ---------- */
 
-  let p1 = (w1 - 1);
-  let p2 = (w2 - 1);
-  let p3 = (w3 - 1);
+function validateConfig(candidate) {
+    if (!candidate || typeof candidate !== "object") {
+        throw new Error("Invalid configuration.");
+    }
 
-  let out = "";
+    if (!Array.isArray(candidate.positions) ||
+        candidate.positions.length !== 5) {
+        throw new Error("The key must contain five rotor positions.");
+    }
 
-  for (let i = 0; i < text.length; i++) {
+    if (!candidate.positions.every(
+        p => Number.isInteger(p) && p >= 0 && p < 26
+    )) {
+        throw new Error("Rotor positions must be between 1 and 26.");
+    }
 
-    const ch = text.charAt(i);
-    const low = ch.toLowerCase();
-    const isUpper = ch !== low;
+    if (!Array.isArray(candidate.pairs) ||
+        candidate.pairs.length !== 10) {
+        throw new Error("The plugboard must contain exactly ten pairs.");
+    }
 
-    if (isEncoding) {
+    const used = new Set();
 
-      const idx = engAlpha.indexOf(low);
+    for (const pair of candidate.pairs) {
+        if (typeof pair !== "string" ||
+            !/^[A-Z]{2}$/.test(pair) ||
+            pair[0] === pair[1]) {
+            throw new Error("Invalid plugboard pair: " + pair);
+        }
 
-      if (idx !== -1) {
+        for (const letter of pair) {
+            if (used.has(letter)) {
+                throw new Error(
+                    "Letter " + letter + " appears more than once."
+                );
+            }
 
-        let x = forwardRotor(idx, rotor1, p1);
-        x = forwardRotor(x, rotor2, p2);
-        x = forwardRotor(x, rotor3, p3);
+            used.add(letter);
+        }
+    }
 
-        const mapped = sykAlpha.charAt(x);
+    if (typeof candidate.date !== "string" ||
+        !/^\d{4}-\d{2}-\d{2}$/.test(candidate.date)) {
+        throw new Error("Invalid key date.");
+    }
 
-        out += isUpper ? mapped.toUpperCase() : mapped;
+    return true;
+}
 
-      } else {
-        out += ch;
-        continue;
-      }
+/* ---------- KEY CODE ---------- */
 
+function makeKeyCode() {
+    validateConfig(config);
+
+    const positions = config.positions
+        .map(p => String(p + 1).padStart(2, "0"))
+        .join(".");
+
+    const pairs = config.pairs.join(".");
+
+    return `SYK3|${config.date}|${positions}|${pairs}`;
+}
+
+function parseKeyCode(code) {
+    const parts = code.trim().split("|");
+
+    if (parts.length !== 4 || parts[0] !== "SYK3") {
+        throw new Error("This is not a valid SYK Mk. III key.");
+    }
+
+    const positions = parts[2].split(".").map(Number);
+
+    if (positions.length !== 5 ||
+        !positions.every(p =>
+            Number.isInteger(p) && p >= 1 && p <= 26
+        )) {
+        throw new Error("Invalid rotor positions.");
+    }
+
+    const pairs = parts[3].split(".").map(p => p.toUpperCase());
+
+    const candidate = {
+        date: parts[1],
+        positions: positions.map(p => p - 1),
+        pairs
+    };
+
+    validateConfig(candidate);
+
+    return candidate;
+}
+
+/* ---------- STORAGE ---------- */
+
+function saveConfig() {
+    localStorage.setItem(
+        STORAGE_KEY,
+        JSON.stringify({
+            config,
+            imported: importedKey
+        })
+    );
+}
+
+function loadSavedConfig() {
+    try {
+        const saved = JSON.parse(
+            localStorage.getItem(STORAGE_KEY)
+        );
+
+        if (!saved || !saved.config) return false;
+
+        validateConfig(saved.config);
+
+        // Automatically create a new generated key on a new day.
+        // Imported keys are retained so old messages can still be read.
+        if (!saved.imported && saved.config.date !== today()) {
+            return false;
+        }
+
+        config = saved.config;
+        importedKey = Boolean(saved.imported);
+
+        return true;
+
+    } catch {
+        return false;
+    }
+}
+
+/* ---------- USER INTERFACE ---------- */
+
+function renderControls() {
+    rotorGrid.innerHTML = "";
+    plugGrid.innerHTML = "";
+
+    config.positions.forEach((position, index) => {
+        const div = document.createElement("div");
+        div.className = "rotor";
+
+        const label = document.createElement("strong");
+        label.textContent = "ROTOR " + (index + 1);
+
+        const input = document.createElement("input");
+        input.type = "number";
+        input.min = "1";
+        input.max = "26";
+        input.value = position + 1;
+        input.id = "rotor" + index;
+
+        input.addEventListener("change", () => {
+            const value = Number(input.value);
+
+            if (!Number.isInteger(value) || value < 1 || value > 26) {
+                input.value = config.positions[index] + 1;
+                return;
+            }
+
+            config.positions[index] = value - 1;
+            config.date = config.date || today();
+
+            saveConfig();
+            updateKeyDisplay();
+        });
+
+        div.append(label, input);
+        rotorGrid.appendChild(div);
+    });
+
+    config.pairs.forEach((pair, index) => {
+        const div = document.createElement("div");
+        div.className = "plug";
+
+        const label = document.createElement("label");
+        label.textContent = "CABLE " + (index + 1);
+
+        const input = document.createElement("input");
+        input.type = "text";
+        input.maxLength = 2;
+        input.value = pair;
+        input.id = "plug" + index;
+
+        input.addEventListener("change", () => {
+            input.value = input.value.toUpperCase();
+
+            try {
+                const newPairs = [];
+
+                for (let i = 0; i < 10; i++) {
+                    const field = document.getElementById("plug" + i);
+                    newPairs.push(field.value.toUpperCase());
+                }
+
+                const candidate = {
+                    date: config.date,
+                    positions: [...config.positions],
+                    pairs: newPairs
+                };
+
+                validateConfig(candidate);
+
+                config = candidate;
+                saveConfig();
+                updateKeyDisplay();
+
+                setStatus(plugStatus, "All ten plugboard pairs are valid.");
+            } catch (error) {
+                input.value = config.pairs[index];
+                setStatus(plugStatus, error.message, true);
+            }
+        });
+
+        div.append(label, input);
+        plugGrid.appendChild(div);
+    });
+
+    updateKeyDisplay();
+}
+
+function updateKeyDisplay() {
+    keyCode.value = makeKeyCode();
+
+    const source = importedKey ? "Imported configuration" : "Generated configuration";
+
+    keyStatus.textContent =
+        `${source} · ${config.date} · Five rotors · Ten plugboard pairs`;
+}
+
+function setStatus(element, message, error = false, warning = false) {
+    element.textContent = message;
+    element.className = "status" +
+        (error ? " error" : "") +
+        (warning ? " warning" : "");
+}
+
+/* ---------- DAILY KEY BUTTONS ---------- */
+
+document.getElementById("generateBtn").addEventListener("click", () => {
+    if (!confirm("Generate a new daily key? Your current configuration will be replaced.")) {
+        return;
+    }
+
+    config = generateConfig();
+    importedKey = false;
+
+    saveConfig();
+    renderControls();
+
+    setStatus(messageStatus, "New daily configuration generated.");
+});
+
+document.getElementById("copyKeyBtn").addEventListener("click", async () => {
+    try {
+        await navigator.clipboard.writeText(makeKeyCode());
+        setStatus(keyStatus, "Daily key copied!");
+    } catch {
+        keyCode.select();
+        setStatus(keyStatus, "Select and copy the key manually.", true);
+    }
+});
+
+document.getElementById("refreshKeyBtn").addEventListener("click", () => {
+    updateKeyDisplay();
+    setStatus(keyStatus, "Key code refreshed.");
+});
+
+document.getElementById("loadKeyBtn").addEventListener("click", () => {
+    try {
+        const candidate = parseKeyCode(keyCode.value);
+
+        config = candidate;
+        importedKey = true;
+
+        saveConfig();
+        renderControls();
+
+        setStatus(messageStatus, "Shared daily configuration imported.");
+    } catch (error) {
+        setStatus(messageStatus, error.message, true);
+    }
+});
+
+/* =========================================================
+   PLUGBOARD
+   ========================================================= */
+
+function makePlugboard(pairs) {
+    const mapping = {};
+
+    for (const pair of pairs) {
+        mapping[pair[0]] = pair[1];
+        mapping[pair[1]] = pair[0];
+    }
+
+    return function(letter) {
+        return mapping[letter] || letter;
+    };
+}
+
+/* =========================================================
+   ROTOR ENGINE
+   ========================================================= */
+
+function atNotch(rotorIndex, positions) {
+    const notch = ROTORS[rotorIndex].notch;
+    return positions[rotorIndex] === ABC.indexOf(notch);
+}
+
+function stepRotors(positions) {
+    const shouldStep = [false, false, false, false, true];
+
+    // A rotor advances when its right-hand neighbour is at its notch.
+    for (let i = 0; i < 4; i++) {
+        if (atNotch(i + 1, positions)) {
+            shouldStep[i] = true;
+        }
+    }
+
+    // Double stepping: a rotor at its own notch advances too,
+    // causing the rotor immediately to its left to advance.
+    for (let i = 1; i < 5; i++) {
+        if (atNotch(i, positions)) {
+            shouldStep[i] = true;
+        }
+    }
+
+    for (let i = 0; i < 5; i++) {
+        if (shouldStep[i]) {
+            positions[i] = (positions[i] + 1) % 26;
+        }
+    }
+}
+
+function rotorForward(signal, rotorIndex, positions) {
+    const wiring = ROTORS[rotorIndex].wiring;
+    const offset = positions[rotorIndex];
+
+    const shifted = (signal + offset) % 26;
+    const wired = ABC.indexOf(wiring[shifted]);
+
+    return (wired - offset + 26) % 26;
+}
+
+function rotorBackward(signal, rotorIndex, positions) {
+    const wiring = ROTORS[rotorIndex].wiring;
+    const offset = positions[rotorIndex];
+
+    const shifted = (signal + offset) % 26;
+    const letter = ABC[shifted];
+    const wired = wiring.indexOf(letter);
+
+    return (wired - offset + 26) % 26;
+}
+
+function enigmaLetter(letter, positions, plugboard) {
+    stepRotors(positions);
+
+    let signal = ABC.indexOf(letter);
+
+    if (signal < 0) return letter;
+
+    // First plugboard pass.
+    signal = ABC.indexOf(plugboard(ABC[signal]));
+
+    // Through the five rotors, right to left.
+    for (let i = 4; i >= 0; i--) {
+        signal = rotorForward(signal, i, positions);
+    }
+
+    // Reflector.
+    signal = ABC.indexOf(REFLECTOR[signal]);
+
+    // Back through the rotors, left to right.
+    for (let i = 0; i < 5; i++) {
+        signal = rotorBackward(signal, i, positions);
+    }
+
+    // Second plugboard pass.
+    signal = ABC.indexOf(plugboard(ABC[signal]));
+
+    return ABC[signal];
+}
+
+/* ---------- TEXT ENCODING ---------- */
+
+function toSYK(text) {
+    return Array.from(text).map(char => {
+        const upper = char.toUpperCase();
+        const index = ABC.indexOf(upper);
+
+        if (index === -1) return char;
+
+        const result = SYK[index];
+
+        return char === upper ? result.toUpperCase() : result;
+    }).join("");
+}
+
+function fromSYK(text) {
+    return Array.from(text).map(char => {
+        const lower = char.toLowerCase();
+        const index = SYK.indexOf(lower);
+
+        if (index !== -1) {
+            const result = ABC[index];
+            return char === lower ? result.toLowerCase() : result;
+        }
+
+        // Also allow English letters for manually copied ciphertext.
+        return char;
+    }).join("");
+}
+
+/* ---------- ENIGMA MESSAGE PROCESSING ---------- */
+
+function processEnigma(text) {
+    validateConfig(config);
+
+    // Every message starts from the same daily positions.
+    const positions = [...config.positions];
+
+    const plugboard = makePlugboard(config.pairs);
+
+    const result = Array.from(text).map(char => {
+        const upper = char.toUpperCase();
+
+        if (!ABC.includes(upper)) {
+            return char;
+        }
+
+        const encrypted = enigmaLetter(
+            upper,
+            positions,
+            plugboard
+        );
+
+        return char === upper
+            ? encrypted
+            : encrypted.toLowerCase();
+    }).join("");
+
+    return result;
+}
+
+/* ---------- NORMAL SYK ---------- */
+
+function normalToSYK(text) {
+    return toSYK(text);
+}
+
+function normalFromSYK(text) {
+    return fromSYK(text);
+}
+
+/* ---------- ENCRYPT / DECRYPT BUTTONS ---------- */
+
+document.getElementById("encryptBtn").addEventListener("click", () => {
+    try {
+        if (mode.value === "enigma") {
+            const encrypted = processEnigma(inputText.value);
+            outputText.value = toSYK(encrypted);
+
+            setStatus(messageStatus, "Message encrypted successfully.");
+        } else {
+            outputText.value = normalToSYK(inputText.value);
+
+            setStatus(messageStatus, "Normal SYK translation complete.");
+        }
+    } catch (error) {
+        setStatus(messageStatus, error.message, true);
+    }
+});
+
+document.getElementById("decryptBtn").addEventListener("click", () => {
+    try {
+        if (mode.value === "enigma") {
+            const englishCiphertext = fromSYK(inputText.value);
+            outputText.value = processEnigma(englishCiphertext);
+
+            setStatus(messageStatus, "Message decrypted successfully.");
+        } else {
+            outputText.value = normalFromSYK(inputText.value);
+
+            setStatus(messageStatus, "Normal SYK translation complete.");
+        }
+    } catch (error) {
+        setStatus(messageStatus, error.message, true);
+    }
+});
+
+/* ---------- MODE SWITCHING ---------- */
+
+mode.addEventListener("change", () => {
+    const isEnigma = mode.value === "enigma";
+
+    enigmaSettings.classList.toggle("hidden", !isEnigma);
+
+    if (isEnigma) {
+        inputLabel.textContent = "Message to encrypt (English)";
+        outputLabel.textContent = "Encrypted SYK message";
+        inputText.placeholder = "Write your English message here...";
     } else {
-
-      const idx = sykAlpha.indexOf(low);
-
-      if (idx !== -1) {
-
-        let x = backwardRotor(idx, rotor3, p3);
-        x = backwardRotor(x, rotor2, p2);
-        x = backwardRotor(x, rotor1, p1);
-
-        const mapped = engAlpha.charAt(x);
-
-        out += isUpper ? mapped.toUpperCase() : mapped;
-
-      } else {
-        out += ch;
-        continue;
-      }
+        inputLabel.textContent = "English or SYK text";
+        outputLabel.textContent = "Translated result";
+        inputText.placeholder = "Write your text here...";
     }
 
-    // Odometer stepping
-    p1 = (p1 + 1) % 26;
+    outputText.value = "";
+    setStatus(messageStatus, "Machine ready.");
+});
 
-    if (p1 === 0) {
-      p2 = (p2 + 1) % 26;
+/* ---------- OTHER BUTTONS ---------- */
 
-      if (p2 === 0) {
-        p3 = (p3 + 1) % 26;
-      }
+document.getElementById("copyOutputBtn").addEventListener("click", async () => {
+    if (!outputText.value) {
+        setStatus(messageStatus, "There is nothing to copy.", true);
+        return;
     }
-  }
 
-  return out;
-}
-
-
-// ==========================================
-// NORMAL SYK ALPHABET MAPPING
-// ==========================================
-
-function normalSyk(text, isEncoding) {
-
-  const source = isEncoding ? engAlpha : sykAlpha;
-  const target = isEncoding ? sykAlpha : engAlpha;
-
-  let out = "";
-
-  for (let i = 0; i < text.length; i++) {
-
-    const ch = text.charAt(i);
-    const low = ch.toLowerCase();
-    const isUpper = ch !== low;
-
-    const idx = source.indexOf(low);
-
-    if (idx !== -1) {
-
-      const mapped = target.charAt(idx);
-
-      out += isUpper ? mapped.toUpperCase() : mapped;
-
-    } else {
-      out += ch;
+    try {
+        await navigator.clipboard.writeText(outputText.value);
+        setStatus(messageStatus, "Result copied to clipboard.");
+    } catch {
+        outputText.select();
+        setStatus(messageStatus, "Select and copy the result manually.", true);
     }
-  }
+});
 
-  return out;
+document.getElementById("clearBtn").addEventListener("click", () => {
+    inputText.value = "";
+    outputText.value = "";
+    setStatus(messageStatus, "Text cleared.");
+});
+
+/* ---------- STARTUP ---------- */
+
+function initialise() {
+    if (SYK.length !== 26) {
+        setStatus(
+            messageStatus,
+            "SYK alphabet error: alphabet must contain 26 characters.",
+            true
+        );
+        return;
+    }
+
+    if (new Set(SYK).size !== 26) {
+        setStatus(
+            messageStatus,
+            "SYK alphabet contains duplicate characters.",
+            true
+        );
+        return;
+    }
+
+    if (!loadSavedConfig()) {
+        config = generateConfig();
+        importedKey = false;
+        saveConfig();
+    }
+
+    renderControls();
+
+    setStatus(messageStatus, "SYK Enigma Mk. III online.");
 }
 
-
-// ==========================================
-// MODE SWITCHING
-// ==========================================
-
-document.getElementById("modeBtn").addEventListener("click", () => {
-
-  if (cipherMode === "enigma") {
-
-    cipherMode = "normal";
-
-    document.getElementById("modeBtn").textContent =
-      "Mode: Normal SYK";
-
-    document.querySelector("label:last-of-type").textContent =
-      "SYK (Normal Alphabet)";
-
-    document.body.classList.add("normal-mode");
-
-  } else {
-
-    cipherMode = "enigma";
-
-    document.getElementById("modeBtn").textContent =
-      "Mode: Enigma";
-
-    document.querySelector("label:last-of-type").textContent =
-      "SYK (Enigma Scrambled)";
-
-    document.body.classList.remove("normal-mode");
-  }
-
-  recalculate();
-});
-
-
-// ==========================================
-// LIVE TRANSLATION
-// ==========================================
-
-const eng = document.getElementById("english");
-const syk = document.getElementById("syk");
-
-function recalculate() {
-
-  if (lock) return;
-
-  lock = true;
-
-  const source = lastEdited === "english"
-    ? eng.value
-    : syk.value;
-
-  const isEncoding = lastEdited === "english";
-
-  let result;
-
-  if (cipherMode === "normal") {
-
-    result = normalSyk(source, isEncoding);
-
-  } else {
-
-    result = processText(source, isEncoding);
-  }
-
-  if (lastEdited === "english") {
-    syk.value = result;
-  } else {
-    eng.value = result;
-  }
-
-  lock = false;
-}
-
-eng.addEventListener("input", () => {
-  lastEdited = "english";
-  recalculate();
-});
-
-syk.addEventListener("input", () => {
-  lastEdited = "syk";
-  recalculate();
-});
-
-
-// ==========================================
-// SWAP AND COPY
-// ==========================================
-
-document.getElementById("swapBtn").addEventListener("click", () => {
-
-  const a = eng.value;
-  eng.value = syk.value;
-  syk.value = a;
-
-});
-
-document.getElementById("copyEngBtn").addEventListener("click", () => {
-
-  navigator.clipboard.writeText(eng.value);
-
-});
-
-document.getElementById("copySykBtn").addEventListener("click", () => {
-
-  navigator.clipboard.writeText(syk.value);
-
-});
+initialise();
 
 </script>
 </body>
